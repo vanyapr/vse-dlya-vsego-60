@@ -56,7 +56,7 @@ export default function Home() {
   const [city, setCity] = useState('Выберите из 740 городов');
   const [searchResult, setSearchResult] = useState('');
   const [cart, setCart] = useState(0);
-  const [reserve, setReserve] = useState(299);
+  const [reserve, setReserve] = useState(0);
   const [phoneIndex, setPhoneIndex] = useState(0);
   const [page, setPage] = useState(1);
   const [reverseScroll, setReverseScroll] = useState(false);
@@ -158,7 +158,7 @@ export default function Home() {
       return;
     }
     setCart((value) => value + 1);
-    setReserve(299);
+    setReserve(0);
     setToast('ЦЕНА УТОЧНЕНА: ТЕПЕРЬ 9 180 ₽ + ДОСТАВКА');
     fakeRefresh('СИНХРОНИЗИРУЕМ КОРЗИНУ');
   };
