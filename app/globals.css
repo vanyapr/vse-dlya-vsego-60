@@ -15,6 +15,27 @@ h1, h2, h3, .logo { font-family: var(--font-montserrat-chaos), sans-serif; }
 .product:nth-child(4n+3), .quality li:nth-child(4n+3) { font-family: var(--font-open-sans-chaos), sans-serif; font-weight: 300; }
 .product:nth-child(4n), .quality li:nth-child(4n) { font-family: var(--font-rubik-chaos), sans-serif; font-weight: 700; }
 .anti-site { min-width: 1180px; min-height: 100vh; background: linear-gradient(117deg,#00ff47 0%,#ff00d4 33%,#004cff 67%,#ffea00 100%); background-size: 240% 240%; }
+.section-page { min-width: 1180px; min-height: 100vh; color: #ddd; background: repeating-linear-gradient(118deg,#00ff47 0 38px,#ff00d4 39px 76px,#004cff 77px 114px,#ffea00 115px 152px); }
+.section-page nav a.active { color: #ff0; background: #f0f; transform: rotate(-2deg) scale(1.08); }
+.section-hero { position: relative; min-height: 500px; padding: 14px 20px; border-bottom: 12px ridge #fff; overflow: hidden; }
+.section-resheniya .section-hero { background: repeating-radial-gradient(circle at 82% 48%,#00f 0 25px,#f0f 26px 50px,#ff0 51px 75px); }
+.section-vozmozhnosti .section-hero { background: repeating-conic-gradient(from 30deg,#0f0 0 12deg,#00f 13deg 24deg,#f0f 25deg 36deg); }
+.section-ekspertiza .section-hero { background: linear-gradient(17deg,#050505,#7200ff,#ff003c,#ffea00); }
+.section-ekosistema .section-hero { background: repeating-linear-gradient(-45deg,#00ffff 0 22px,#ff00d4 23px 45px,#250060 46px 68px); }
+.section-hero h1 { max-width: 980px; margin-top: 15px; font-size: 72px; line-height: .82; }
+.section-lead { max-width: 700px; color: rgba(255,255,255,.58); font-size: 10px; line-height: 1.25; }
+.section-cta { display: flex; gap: 5px; margin-top: 20px; }.section-cta a { padding: 12px 18px; color: #f0f; background: #ff0; border: 7px outset #fff; font-size: 9px; font-weight: 900; text-decoration: none; animation: hop .75s infinite alternate; }
+.section-cta a:nth-child(2) { color: #0ff; background: red; }.section-cta a:nth-child(3) { color: #ff0; background: #00f; }
+.section-metric { position: absolute; right: 24px; bottom: 26px; width: 300px; padding: 12px; color: #fff; background: rgba(0,0,0,.82); border: 8px double #ff0; text-align: center; transform: rotate(2deg); }
+.section-metric b { display: block; color: #0ff; font: 900 64px/.8 var(--font-montserrat-chaos),sans-serif; text-shadow: 4px 4px #f0f; }.section-metric span { display: block; font-size: 9px; }.section-metric small { color: #777; font-size: 5px; }
+.section-content { padding: 10px 16px 130px; background: #fff; }
+.section-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
+.section-card { position: relative; min-height: 270px; padding: 12px; color: #e2e2e2; border: 7px ridge #777; background: linear-gradient(145deg,#fff,#f5f5f5); overflow: hidden; }
+.section-card > span { float: right; font-size: 55px; filter: drop-shadow(6px 6px #0ff); }.section-card small { color: #eee; font-size: 6px; }.section-card h2 { clear: both; color: #e7e7e7; font-size: 22px; line-height: .9; }.section-card p { color: #e6e6e6; font-size: 7px; }
+.section-card button { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 9px; color: #0ff; background: #f0f; border: 6px outset #fff; font-size: 8px; font-weight: 900; }
+.section-card.card-2,.section-card.card-5 { transform: rotate(.7deg); background: #fffef5; }.section-card.card-3,.section-card.card-6 { transform: rotate(-.7deg); }
+.section-table { margin-top: 7px; border: 8px ridge #bbb; color: #dedede; }.section-table h2 { margin: 0; padding: 8px; color: #eee; font-size: 24px; }.section-table > div { display: grid; grid-template-columns: 2fr repeat(3,1fr); }.section-table span,.section-table b { padding: 7px; border: 1px dotted #eee; font-size: 7px; }.section-table div:nth-child(odd) { background: #fafafa; }
+.section-popup { position: fixed; right: 17px; bottom: 45px; z-index: 600; width: 330px; padding: 12px; color: #fff; background: red; border: 9px outset #fff; box-shadow: -10px -10px #0ff; }.section-popup b { color: #ff0; }.section-popup p { font-size: 8px; }.section-popup button { width: 100%; color: #f0f; background: #ff0; border: 6px outset #fff; font-size: 8px; }
 .boot-screen { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; gap: 7px; padding: 8vh 10vw; background: #fff; overflow: hidden; }
 .boot-screen i { display: block; height: 12px; background: linear-gradient(90deg,#eee,#fafafa,#eee); animation: skeleton 1s infinite; }
 .boot-screen b { color: #ececec; font-size: 9px; }
@@ -138,7 +159,7 @@ footer { min-height: 90px; display: grid; grid-template-columns: 1fr 1fr; gap: 6
 @keyframes chat-pulse { to { transform: scale(1.22); filter: saturate(3); } }
 @keyframes chat-jump { 50% { transform: translateY(-42px) rotate(12deg); } }
 @keyframes drone { from { transform: translateX(-500px) rotate(-8deg); } to { transform: translateX(500px) rotate(8deg); } }
-@media (max-width: 768px) { .anti-site { width: 1280px; transform: scale(.47); transform-origin: top left; } body { width: 601px; } .cookie { width: calc(100vw / .47); height: calc(100dvh / .47); } }
+@media (max-width: 768px) { .anti-site,.section-page { width: 1280px; transform: scale(.47); transform-origin: top left; } body { width: 601px; } .cookie { width: calc(100vw / .47); height: calc(100dvh / .47); } }
 @media (orientation: landscape) and (max-height: 600px) { body::after { content: 'ПОВЕРНИТЕ УСТРОЙСТВО ВЕРТИКАЛЬНО'; position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #000; color: red; font: 900 42px Impact; text-align: center; } }
 @media print {
   @page { margin: 0; size: A4; }

@@ -337,8 +337,8 @@ export default function Home() {
       <header className="header">
         <a className="logo" href="?p=0&id=77421&ref=logo" target="_blank">ВСЁ<br />ДЛЯ ВСЕГО<span>®™</span></a>
         <nav>
-          <a href="#catalog" target="_blank">РЕШЕНИЯ</a><a href="?module=core&action=view&id=8">ВОЗМОЖНОСТИ</a>
-          <a href="#lab" target="_blank">ЭКСПЕРТИЗА</a><a href="#quality">ЭКОСИСТЕМА</a>
+          <a href="/resheniya" target="_blank">РЕШЕНИЯ</a><a href="/vozmozhnosti">ВОЗМОЖНОСТИ</a>
+          <a href="/ekspertiza" target="_blank">ЭКСПЕРТИЗА</a><a href="/ekosistema">ЭКОСИСТЕМА</a>
         </nav>
         <div className="header-actions">
           <button title="Возможно, каталог">🚀</button><button title="Вероятно, профиль">☰</button><button title="Что-то важное">★</button>
