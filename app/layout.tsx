@@ -2,8 +2,22 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://vse-dlya-vsego-60.dewy-lamb-0423.chatgpt.site'),
   title: 'Всё для всего — 60 вредных советов в действии',
   description: 'Интерактивный антимагазин, который демонстрирует все 60 приёмов плохого веб-дизайна.',
+  openGraph: {
+    title: 'Всё для всего — 60 вредных советов в действии',
+    description: 'Интерактивный антимагазин, который демонстрирует все 60 приёмов плохого веб-дизайна.',
+    images: [{ url: '/og.png', width: 1731, height: 909, alt: 'Всё для всего — 60 вредных советов в действии' }],
+    type: 'website',
+    locale: 'ru_RU',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Всё для всего — 60 вредных советов в действии',
+    description: 'Интерактивный антимагазин с шестью десятками вредных UX-решений.',
+    images: ['/og.png'],
+  },
 };
 
 export const viewport: Viewport = {
