@@ -1,5 +1,34 @@
 import type { Metadata, Viewport } from 'next';
+import { Montserrat, Open_Sans, Roboto, Rubik } from 'next/font/google';
 import './globals.css';
+
+const roboto = Roboto({
+  variable: '--font-roboto-chaos',
+  subsets: ['latin', 'cyrillic'],
+  weight: ['100', '300', '400', '700', '900'],
+  display: 'block',
+});
+
+const montserrat = Montserrat({
+  variable: '--font-montserrat-chaos',
+  subsets: ['latin', 'cyrillic'],
+  weight: ['100', '300', '400', '700', '900'],
+  display: 'block',
+});
+
+const openSans = Open_Sans({
+  variable: '--font-open-sans-chaos',
+  subsets: ['latin', 'cyrillic'],
+  weight: ['300', '400', '500', '700', '800'],
+  display: 'block',
+});
+
+const rubik = Rubik({
+  variable: '--font-rubik-chaos',
+  subsets: ['latin', 'cyrillic'],
+  weight: ['300', '400', '500', '700', '900'],
+  display: 'block',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://vse-dlya-vsego-60.dewy-lamb-0423.chatgpt.site'),
@@ -30,7 +59,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru">
-      <body>{children}</body>
+      <body className={`${roboto.variable} ${montserrat.variable} ${openSans.variable} ${rubik.variable}`}>{children}</body>
     </html>
   );
 }

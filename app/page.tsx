@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const techniques = [
   'Место на сайте платное', 'Шрифт занимает место', 'Единицы тоже занимают место',
@@ -44,12 +44,25 @@ function mmss(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+type ChatMessage = {
+  from: 'bot' | 'user';
+  text: string;
+};
+
 export default function Home() {
   const [booting, setBooting] = useState(true);
   const [modal, setModal] = useState('geo');
   const [cookieVisible, setCookieVisible] = useState(true);
   const [chatOpen, setChatOpen] = useState(true);
-  const [chatText, setChatText] = useState('Здравствуйте! Чем я могу вам помочь?');
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+    { from: 'bot', text: 'Здравствуйте! Чем я могу вам помочь?' },
+  ]);
+  const [chatUnread, setChatUnread] = useState(0);
+  const [chatClosedCount, setChatClosedCount] = useState(0);
+  const [chatLauncherStage, setChatLauncherStage] = useState(0);
+  const [chatTyping, setChatTyping] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [chatSoundWarning, setChatSoundWarning] = useState(false);
   const [refreshing, setRefreshing] = useState('');
   const [filters, setFilters] = useState({ size: '', color: '', heat: '' });
   const [cityOpen, setCityOpen] = useState(false);
@@ -65,6 +78,11 @@ export default function Home() {
   const [cancelStep, setCancelStep] = useState(0);
   const [cancelReason, setCancelReason] = useState('');
   const [formError, setFormError] = useState('');
+  const chatOpenRef = useRef(true);
+  const chatClosedCountRef = useRef(0);
+  const chatTimers = useRef<number[]>([]);
+  const chatBehaviorSeen = useRef(new Set<string>());
+  const audioContext = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setBooting(false), 1250);
@@ -125,16 +143,82 @@ export default function Home() {
 
   const ding = () => {
     try {
-      const context = new AudioContext();
+      const context = audioContext.current ?? new AudioContext();
+      audioContext.current = context;
+      if (context.state === 'suspended') {
+        setChatSoundWarning(true);
+        void context.resume().catch(() => setChatSoundWarning(true));
+      }
       const oscillator = context.createOscillator();
       const gain = context.createGain();
-      oscillator.frequency.value = 1100;
-      gain.gain.value = 0.045;
+      oscillator.type = 'sawtooth';
+      oscillator.frequency.setValueAtTime(2200, context.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(240, context.currentTime + 0.38);
+      gain.gain.setValueAtTime(0.035, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.38);
       oscillator.connect(gain).connect(context.destination);
       oscillator.start();
-      oscillator.stop(context.currentTime + 0.08);
-    } catch { /* Браузер оказался недостаточно современным. */ }
+      oscillator.stop(context.currentTime + 0.4);
+    } catch {
+      setChatSoundWarning(true);
+    }
   };
+
+  const scheduleChat = (callback: () => void, delay: number) => {
+    chatTimers.current.push(window.setTimeout(callback, delay));
+  };
+
+  const receiveChat = (text: string, reopen = false) => {
+    setChatMessages((messages) => [...messages, { from: 'bot', text }]);
+    if (reopen) {
+      chatOpenRef.current = true;
+      setChatOpen(true);
+      setChatUnread(0);
+    } else if (!chatOpenRef.current) {
+      setChatUnread((value) => Math.min(99, value + 1));
+    }
+    ding();
+  };
+
+  const reactToBehavior = (key: string, text: string) => {
+    if (chatBehaviorSeen.current.has(key)) return;
+    chatBehaviorSeen.current.add(key);
+    receiveChat(text);
+  };
+
+  useEffect(() => {
+    chatOpenRef.current = chatOpen;
+  }, [chatOpen]);
+
+  useEffect(() => {
+    const timeline: Array<[number, string]> = [
+      [15000, 'Я вижу, что вы смотрите раздел «Доставка».'],
+      [20000, 'Подсказать по срокам?'],
+      [25000, 'Могу помочь с выбором.'],
+      [30000, 'Вам удобнее здесь или по телефону?'],
+      [45000, 'Консультант печатает…'],
+      [65000, 'Чем могу помочь?'],
+    ];
+    timeline.forEach(([delay, text]) => scheduleChat(() => receiveChat(text), delay));
+
+    const leaving = (event: MouseEvent) => {
+      if (event.clientY <= 0) reactToBehavior('leaving', 'Уже уходите?');
+    };
+    const visibility = () => {
+      ding();
+      receiveChat(document.hidden ? 'Вижу, вы свернули вкладку.' : 'С возвращением! Я всё ещё рядом.');
+    };
+    document.addEventListener('mouseout', leaving);
+    document.addEventListener('visibilitychange', visibility);
+    const firstSound = window.setTimeout(() => ding(), 300);
+
+    return () => {
+      document.removeEventListener('mouseout', leaving);
+      document.removeEventListener('visibilitychange', visibility);
+      window.clearTimeout(firstSound);
+      chatTimers.current.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, []);
 
   const fakeRefresh = (label: string) => {
     setRefreshing(label);
@@ -165,15 +249,68 @@ export default function Home() {
 
   const closeChat = () => {
     ding();
+    const nextClose = chatClosedCountRef.current + 1;
+    chatClosedCountRef.current = nextClose;
+    setChatClosedCount(nextClose);
+    chatOpenRef.current = false;
     setChatOpen(false);
-    window.setTimeout(() => {
-      setChatText('Возможно, у вас появились вопросы?');
-      setChatOpen(true);
-      ding();
-    }, 3000);
+    setChatUnread(0);
+
+    if (nextClose === 1) {
+      scheduleChat(() => receiveChat('Возможно, у вас появились вопросы?', true), 5000);
+      return;
+    }
+    if (nextClose === 2) {
+      scheduleChat(() => receiveChat('Вы ещё здесь?', true), 10000);
+      return;
+    }
+
+    setChatLauncherStage(0);
+    scheduleChat(() => setChatLauncherStage(1), 3000);
+    scheduleChat(() => setChatLauncherStage(2), 5000);
+    scheduleChat(() => receiveChat('Здравствуйте! Я рядом.', false), 7000);
+    scheduleChat(() => receiveChat('Подсказать?', false), 10000);
+    scheduleChat(() => {
+      receiveChat('Возможно, вас что-то останавливает?', false);
+      setChatUnread(5);
+    }, 15000);
+  };
+
+  const openChat = () => {
+    ding();
+    chatOpenRef.current = true;
+    setChatOpen(true);
+    setChatUnread(0);
+  };
+
+  const sendChat = () => {
+    const value = chatInput.trim();
+    if (!value) return;
+    setChatMessages((messages) => [...messages, { from: 'user', text: value }]);
+    setChatInput('');
+    setChatTyping(true);
+    ding();
+    scheduleChat(() => {
+      setChatTyping(false);
+      const lower = value.toLowerCase();
+      if (lower.includes('не пишите')) {
+        receiveChat('Хорошо! Если появятся вопросы — я рядом 😊');
+        scheduleChat(() => receiveChat('Всё ли у вас получилось?'), 30000);
+      } else if (lower.includes('нет') || lower.includes('ничем')) {
+        receiveChat('Подсказать по стоимости?');
+      } else {
+        receiveChat('Чем могу помочь?');
+      }
+    }, 10000);
+  };
+
+  const dismissSoundWarning = () => {
+    setChatSoundWarning(false);
+    scheduleChat(() => setChatSoundWarning(true), 3000);
   };
 
   const acceptCookies = () => {
+    ding();
     setCookieVisible(false);
     setToast('ВАШ ВЫБОР УВАЖЁН: УСТАНОВЛЕНО 37 COOKIE');
   };
@@ -246,7 +383,7 @@ export default function Home() {
         <div className="catalog-head"><div><small>/index.php?module=catalog&amp;controller=item&amp;action=list&amp;id=77421&amp;sid=aa91</small><h2>ПОПУЛЯРНОЕ СЕГОДНЯ ВЧЕРА</h2></div><button className="sort" onClick={() => fakeRefresh('ПОПУЛЯРНОСТЬ ПЕРЕСЧИТЫВАЕТСЯ')}>⇅ ПО ПОПУЛЯРНОСТИ</button></div>
         <div className="product-grid">
           {Array.from({ length: batch }, (_, group) => products.map(([name, price, icon, stock], index) => (
-            <article className={`product p${index % 3}`} key={`${group}-${name}`}>
+            <article className={`product p${index % 3}`} key={`${group}-${name}`} onMouseEnter={() => reactToBehavior(`product-${index}`, index ? 'Отличный выбор.' : 'Вижу, вам понравилась эта модель.')}>
               <div className="product-visual lazy-card"><span>{icon}</span><em>DSC_8472_FINAL_2.TIFF · 86 MB</em><div className="lazy-stage">ОЖИДАНИЕ VIEWPORT…</div></div>
               <div className="stock"><i /> {stock}</div><h3>{name} {group ? `№${group + 1}` : ''}</h3>
               <p className="hover-price">{price}</p><small>*с учётом обязательной необязательной комплектации, НДС и настроения менеджера</small>
@@ -300,7 +437,7 @@ export default function Home() {
           <h2>ДОКАЖИТЕ, ЧТО ВЫ ДЕЙСТВИТЕЛЬНО ХОТИТЕ УЗНАТЬ ЦЕНУ</h2>
           <p>Автозаполнение отключено. Вставка телефона может привести к непредсказуемому форматированию.</p>
         </div>
-        <form autoComplete="off" onSubmit={(event) => { event.preventDefault(); setFormError('Что-то пошло не так. Попробуйте позже. Код: [СКРЫТ]'); }}>
+        <form autoComplete="off" onFocusCapture={() => reactToBehavior('form', 'Помочь заполнить форму?')} onSubmit={(event) => { event.preventDefault(); setFormError('Что-то пошло не так. Попробуйте позже. Код: [СКРЫТ]'); }}>
           {['ФИО полностью', 'Телефон без плюса, пробелов и цифры 7', 'Email дважды', 'Дата рождения', 'Регион регистрации', 'Адрес проживания', 'Серия и номер паспорта', 'ИНН', 'СНИЛС', 'Компания', 'Должность', 'Годовой бюджет'].map((label) => <label key={label}>{label}<input required placeholder={label} autoComplete="off" /></label>)}
           <label className="wide">Почему вы достойны цены? Минимум 200 символов<textarea required minLength={200} /></label>
           <label className="tiny-check"><input type="checkbox" required /> Согласен получать звонки, письма, факсы и мысли менеджера в любое время</label>
@@ -322,7 +459,18 @@ export default function Home() {
         <p>Демонстрация: тяжёлые файлы, реальные трекеры, геолокация и 37 cookie симулируются — чужой трафик и данные всё-таки не казённые.</p>
       </footer>
 
-      {chatOpen && <aside className="chat"><button onClick={closeChat}>×</button><b>💬 МАРИНА ОНЛАЙН</b><p>{chatText}</p><input placeholder="Введите сообщение…" onFocus={ding} /></aside>}
+      {chatOpen ? <aside className="chat">
+        <header><b>💬 МАРИНА ОНЛАЙН</b><span>печатает всегда</span><button className="chat-close" onClick={closeChat}>×</button></header>
+        <div className="chat-log">
+          {chatMessages.map((message, index) => <p className={message.from} key={`${message.text}-${index}`}>{message.text}</p>)}
+          {chatTyping && <p className="typing">Консультант печатает…</p>}
+        </div>
+        <form className="chat-compose" onSubmit={(event) => { event.preventDefault(); sendChat(); }}>
+          <input value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="Введите сообщение…" onFocus={ding} />
+          <button type="submit">➤</button>
+        </form>
+      </aside> : chatClosedCount >= 3 && <button className={`chat-launcher stage-${chatLauncherStage}`} onClick={openChat}>💬<span>{chatUnread || '•'}</span><small>МАРИНА</small></button>}
+      {chatSoundWarning && <aside className="sound-warning"><b>🔊 ДЛЯ КОРРЕКТНОЙ РАБОТЫ КОНСУЛЬТАНТА ВКЛЮЧИТЕ ЗВУК</b><button onClick={() => { setChatSoundWarning(false); ding(); }}>ВКЛЮЧИТЬ ЗВУК</button><button onClick={dismissSoundWarning}>×</button></aside>}
       {cookieVisible && <aside className="cookie"><b>МЫ ЦЕНИМ ВАШУ КОНФИДЕНЦИАЛЬНОСТЬ</b><p>Три разные кнопки. Один и тот же результат.</p><div><button onClick={acceptCookies}>ПРИНЯТЬ ВСЕ</button><button onClick={acceptCookies}>ТОЛЬКО НЕОБХОДИМЫЕ</button><button onClick={acceptCookies}>ОТКЛОНИТЬ ВСЕ</button></div></aside>}
       <button className="bottom-app" onClick={() => setToast('УСТАНОВКА НАЧНЁТСЯ ПОСЛЕ ЗАПОЛНЕНИЯ ФОРМЫ')}>⬇ СКАЧАТЬ ПРИЛОЖЕНИЕ — В НЁМ ЭТОТ ЖЕ САЙТ</button>
       <div className="floating" onClick={() => setModal('discount')}>🎁<span>−3%</span></div>
