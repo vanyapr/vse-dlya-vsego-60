@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import { Montserrat, Open_Sans, Roboto, Rubik } from 'next/font/google';
 import './globals.css';
 
+const siteUrl = process.env.GITHUB_PAGES === 'true'
+  ? 'https://vanyapr.github.io/vse-dlya-vsego-60'
+  : 'https://vse-dlya-vsego-60.dewy-lamb-0423.chatgpt.site';
+
 const roboto = Roboto({
   variable: '--font-roboto-chaos',
   subsets: ['latin', 'cyrillic'],
@@ -31,13 +35,13 @@ const rubik = Rubik({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://vse-dlya-vsego-60.dewy-lamb-0423.chatgpt.site'),
+  metadataBase: new URL(siteUrl),
   title: 'Всё для всего — 60 вредных советов в действии',
   description: 'Интерактивный антимагазин, который демонстрирует все 60 приёмов плохого веб-дизайна.',
   openGraph: {
     title: 'Всё для всего — 60 вредных советов в действии',
     description: 'Интерактивный антимагазин, который демонстрирует все 60 приёмов плохого веб-дизайна.',
-    images: [{ url: '/og.png', width: 1731, height: 909, alt: 'Всё для всего — 60 вредных советов в действии' }],
+    images: [{ url: `${siteUrl}/og.png`, width: 1731, height: 909, alt: 'Всё для всего — 60 вредных советов в действии' }],
     type: 'website',
     locale: 'ru_RU',
   },
@@ -45,7 +49,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Всё для всего — 60 вредных советов в действии',
     description: 'Интерактивный антимагазин с шестью десятками вредных UX-решений.',
-    images: ['/og.png'],
+    images: [`${siteUrl}/og.png`],
   },
 };
 

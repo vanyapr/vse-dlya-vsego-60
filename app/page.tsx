@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 
 const techniques = [
   'Место на сайте платное', 'Шрифт занимает место', 'Единицы тоже занимают место',
@@ -337,8 +338,8 @@ export default function Home() {
       <header className="header">
         <a className="logo" href="?p=0&id=77421&ref=logo" target="_blank">ВСЁ<br />ДЛЯ ВСЕГО<span>®™</span></a>
         <nav>
-          <a href="/resheniya" target="_blank">РЕШЕНИЯ</a><a href="/vozmozhnosti">ВОЗМОЖНОСТИ</a>
-          <a href="/ekspertiza" target="_blank">ЭКСПЕРТИЗА</a><a href="/ekosistema">ЭКОСИСТЕМА</a>
+          <Link href="/resheniya" target="_blank">РЕШЕНИЯ</Link><Link href="/vozmozhnosti">ВОЗМОЖНОСТИ</Link>
+          <Link href="/ekspertiza" target="_blank">ЭКСПЕРТИЗА</Link><Link href="/ekosistema">ЭКОСИСТЕМА</Link>
         </nav>
         <div className="header-actions">
           <button title="Возможно, каталог">🚀</button><button title="Вероятно, профиль">☰</button><button title="Что-то важное">★</button>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 const navigation = [
   ['resheniya', 'РЕШЕНИЯ'],
@@ -66,9 +67,9 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
     <main className={`section-page section-${active}`}>
       <div className="app-strip">📱 В ПРИЛОЖЕНИИ ЭТА СТРАНИЦА ЕЩЁ НЕУДОБНЕЕ <button>СКАЧАТЬ 480 МБ</button></div>
       <header className="header">
-        <a className="logo" href="/">ВСЁ<br />ДЛЯ ВСЕГО<span>®™</span></a>
+        <Link className="logo" href="/">ВСЁ<br />ДЛЯ ВСЕГО<span>®™</span></Link>
         <nav>
-          {navigation.map(([href, label], index) => <a className={active === href ? 'active' : ''} href={`/${href}`} target={index % 2 ? '_self' : '_blank'} key={href}>{label}</a>)}
+          {navigation.map(([href, label], index) => <Link className={active === href ? 'active' : ''} href={`/${href}`} target={index % 2 ? '_self' : '_blank'} key={href}>{label}</Link>)}
         </nav>
         <div className="header-actions"><button>🚀</button><button>☰</button><button>★</button></div>
       </header>
@@ -81,7 +82,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
         <div className="section-cta">
           <a href="?action=more&id=77421">ПОДРОБНЕЕ</a>
           <a href="?action=even-more&id=77421" target="_blank">ЕЩЁ ПОДРОБНЕЕ</a>
-          <a href="/">ВЕРНУТЬСЯ В МАГАЗИН*</a>
+          <Link href="/">ВЕРНУТЬСЯ В МАГАЗИН*</Link>
         </div>
         <div className="section-metric"><b>{content.metric}</b><span>{content.metricLabel}</span><small>*по внутренней методике без контрольной группы</small></div>
       </section>
@@ -107,7 +108,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
       </section>
 
       <aside className="section-popup"><b>ОСТАЛИСЬ ВОПРОСЫ?</b><p>Марина уже изучает ваше поведение на этой странице.</p><button>ПОДРОБНЕЕ</button></aside>
-      <footer><b>ВСЁ ДЛЯ ВСЕГО®</b><a href="/">ГЛАВНАЯ</a><p>URL теперь означает чуть больше, чем раньше. Приносим формальные извинения.</p></footer>
+      <footer><b>ВСЁ ДЛЯ ВСЕГО®</b><Link href="/">ГЛАВНАЯ</Link><p>URL теперь означает чуть больше, чем раньше. Приносим формальные извинения.</p></footer>
     </main>
   );
 }
